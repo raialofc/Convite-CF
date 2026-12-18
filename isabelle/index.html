@@ -134,7 +134,7 @@ a{color:inherit}
 .wrap{position:relative;padding:0 40px}
 .wrap .big,.wrap .scr,.wrap .adr,.wrap .cap,.wrap .note,.wrap h2{text-shadow:0 1px 10px rgba(5,11,36,.95),0 0 3px rgba(5,11,36,.8)}
 .wrap>section{text-align:center;padding:26px 0}
-.tiara{display:block;width:min(74%,300px);margin:0 auto -8px;filter:drop-shadow(0 0 14px rgba(246,227,184,.55))}
+.tiara{display:block;width:min(88%,350px);height:auto;margin:0 auto -18px;filter:drop-shadow(0 0 16px rgba(246,227,184,.5))}
 h1{font-family:var(--script);font-weight:400;font-size:clamp(70px,24vw,118px);line-height:1;padding:8px 6px 14px;
   background:linear-gradient(100deg,#e6c78a 0%,#fff3cf 28%,#e6c78a 46%,#b8935a 64%,#fff3cf 82%,#e6c78a 100%);background-size:220% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:drop-shadow(0 2px 10px rgba(230,199,138,.35))}
@@ -188,7 +188,7 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
 
   <div class="wrap">
     <section class="rv">
-      <svg class="tiara" id="tiara" viewBox="0 0 300 120" aria-hidden="true"></svg>
+      <img class="tiara" src="tiara.webp" width="900" height="486" alt="" decoding="async">
       <h1>Isabelle</h1>
       <div class="xv" aria-label="Quinze anos"><i></i><b>XV</b><i></i></div>
       <p class="poem">Entre tantas pessoas no meu caminho, você tem um lugar especial na minha história. Venha curtir cada minuto dos meus 15 anos</p>
@@ -295,16 +295,6 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
   for(i=1;i<=12;i++){var b=i*30*Math.PI/180,x=150+98*Math.sin(b),y=150-98*Math.cos(b);
     nm+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" dominant-baseline="central">'+R[i-1]+'</text>'}
   $("nums").innerHTML=nm;
-  /* ===== tiara ===== */
-  var s='<g filter="url(#glowS)" fill="none" stroke="url(#gGold)" stroke-linecap="round"><path d="M14 106 Q150 90 286 106" stroke-width="7"/>';
-  for(var k=-4;k<=4;k++){var px=150+k*30,h=(k===0?86:70-Math.abs(k)*8),by=100-6*(1-Math.pow(k/4.6,2))*1;
-    s+='<path d="M'+(px-14)+' '+by.toFixed(1)+' Q'+(px-14)+' '+(by-h*.6).toFixed(1)+' '+px+' '+(by-h).toFixed(1)+' Q'+(px+14)+' '+(by-h*.6).toFixed(1)+' '+(px+14)+' '+by.toFixed(1)+'" stroke-width="3.2"/>';
-    s+='<path d="M'+(px-8)+' '+by.toFixed(1)+' Q'+px+' '+(by-h*.7).toFixed(1)+' '+(px+8)+' '+by.toFixed(1)+'" stroke-width="1.4" opacity=".8"/>'}
-  s+='</g><g fill="#fff" stroke="#e6c78a" stroke-width="1" filter="url(#glowS)">';
-  for(k=-4;k<=4;k++){var qx=150+k*30,hh=(k===0?86:70-Math.abs(k)*8),yy=100-6*(1-Math.pow(k/4.6,2))-hh-5;
-    s+= k===0?'<path d="M150 '+(yy-9)+' L160 '+(yy+3)+' L150 '+(yy+16)+' L140 '+(yy+3)+'Z"/>':'<circle cx="'+qx+'" cy="'+yy.toFixed(1)+'" r="'+(4.6-Math.abs(k)*.3).toFixed(1)+'"/>'}
-  for(k=-6;k<=6;k++){s+='<circle cx="'+(150+k*20)+'" cy="'+(103-4*(1-Math.pow(k/6.6,2))).toFixed(1)+'" r="2.3" fill="#fff6dc"/>'}
-  $("tiara").innerHTML=s+'</g>';
   /* ===== estrelas de fundo ===== */
   var st=$("stars");
   for(i=0;i<70;i++){var e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.top=Math.random()*100+"%";
