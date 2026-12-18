@@ -26,6 +26,29 @@ body{min-height:100%;color:var(--cream);font-family:var(--body);font-weight:500;
 a{color:inherit}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#fx{display:none}}
+
+#gifts{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 16px max(110px,env(safe-area-inset-bottom));text-align:center}
+#gifts[hidden]{display:none}
+#gifts h2{font-family:var(--script);font-weight:400;font-size:clamp(46px,15vw,64px);line-height:1.1;color:var(--gold2);margin-top:6px}
+#gifts .sub{font-style:italic;color:var(--mute);margin:4px auto 18px;max-width:340px;font-size:19px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(10,26,82,.6);color:var(--gold2);font:600 12px/1 var(--cap);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left}
+.gi{min-width:0;position:relative;display:flex;flex-direction:column;padding:0;border:1.5px solid rgba(230,199,138,.45);border-radius:16px;background:rgba(10,26,82,.62);color:var(--cream);cursor:pointer;overflow:hidden;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(2px)}
+.gi img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#fff}
+.gi .ph{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;background:#f3ecff;font-size:54px}
+.gi span{display:block;padding:9px 11px 2px;font-family:var(--cap);font-size:11px;letter-spacing:.06em;line-height:1.3;text-transform:uppercase;color:var(--gold2)}
+.gi b{display:block;padding:0 11px 11px;font-family:var(--body);font-weight:700;font-size:21px;color:var(--cream)}
+.gi[aria-pressed="true"]{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2),0 0 22px rgba(248,232,192,.45)}
+.gi[aria-pressed="true"]::after{content:"✓";position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1a2760;font:700 16px/28px var(--cap);text-align:center}
+#pay{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:14px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,16,52,.94),#050b24);border-top:1.5px solid var(--gold);text-align:center;transform:translateY(105%);transition:transform .35s ease}
+#pay.on{transform:none}
+#pay .lbl{font-family:var(--cap);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+#pay .nm{font-size:19px;color:var(--cream);line-height:1.25;margin-top:2px}
+#pay .val{font-family:var(--cap);font-weight:600;font-size:30px;color:var(--gold2);margin:2px 0 4px}
+#pay .pixbox{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+#pay .pixbox code{padding:9px 14px;border:1px dashed var(--gold);border-radius:12px;background:rgba(10,26,82,.55);font-family:var(--cap);font-size:15px;letter-spacing:.06em;color:var(--gold2);word-break:break-all;user-select:all;-webkit-user-select:all}
+#pay .mini{margin-top:0}
+#pay .ob{font-size:15px;color:var(--mute);font-style:italic;margin-top:8px}
 </style>
 </head>
 <body>
@@ -249,9 +272,8 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
         <svg class="ic" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="13" width="24" height="16" rx="2"/><rect x="3" y="9" width="28" height="5" rx="1.5"/><path d="M17 9v20M17 9c-3-6-9-5-8-2s6 2 8 2c2 0 7 1 8-2s-5-4-8 2Z"/></svg>
         <span class="big">Sugestão de presentes</span>
       </div>
-      <p class="scr" style="margin-top:4px">Pix</p>
-      <code class="pix" id="pix">00000000000</code><br>
-      <button class="mini" id="copyPix" type="button">Copiar chave Pix</button>
+      <p class="note">Escolha um presente da lista e veja o valor e a chave Pix.</p>
+      <button class="mini" id="openGifts" type="button">Ver lista de presentes</button>
     </section>
 
     <span class="line" aria-hidden="true"></span>
@@ -273,6 +295,20 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
   </div>
   <footer>Criado por <b>Raial Web</b></footer>
 </main>
+<section id="gifts" hidden aria-label="Lista de presentes">
+  <button class="back" id="backGifts" type="button">← Voltar ao convite</button>
+  <h2>Lista de presentes</h2>
+  <p class="sub">Toque no presente que você quer dar à Isabelle. Mostramos o valor e a chave Pix.</p>
+  <div class="grid" id="grid"></div>
+  <footer>Criado por <b>Raial Web</b></footer>
+</section>
+<div id="pay" role="status" aria-live="polite">
+  <p class="lbl">Presente escolhido</p>
+  <p class="nm" id="payNm"></p>
+  <p class="val" id="payVal"></p>
+  <div class="pixbox"><code id="payPix"></code><button class="mini" id="payCopy" type="button">Copiar chave Pix</button></div>
+  <p class="ob">Abra o app do seu banco, escolha Pix, cole a chave e informe o valor.</p>
+</div>
 
 <script>
 (function(){
@@ -323,11 +359,29 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
   $("map").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CFG.local);
   $("cal").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(CFG.evento)+
     "&dates="+CFG.inicioUTC+"/"+CFG.fimUTC+"&location="+encodeURIComponent(CFG.local)+"&details="+encodeURIComponent("Traje sport fino. Confirme sua presença pelo WhatsApp.");
-  /* ===== Pix ===== */
-  $("pix").textContent=CFG.pix;
-  $("copyPix").addEventListener("click",function(){
+  /* ===== lista de presentes ===== */
+  var GIFTS=[{"n": "Fone de ouvido", "i": "fone", "v": 279}, {"n": "Cadeira gamer", "i": "cadeira", "v": 890}, {"n": "Kit de maquiagem", "i": "maquiagem", "v": 239}, {"n": "Espelho com LED", "i": "espelho", "v": 159}, {"n": "Tênis branco", "i": "tenis", "v": 349}, {"n": "Conjunto de academia", "i": "academia", "v": 199}, {"n": "Mochila", "i": "mochila", "v": 189}, {"n": "Smartwatch", "i": "smartwatch", "v": 329}, {"n": "Caixa de som Bluetooth", "i": "caixa", "v": 179}, {"n": "Perfume", "i": "perfume", "v": 229}, {"n": "Kit skincare", "i": "skincare", "v": 189}, {"n": "Bolsa tiracolo", "i": "bolsa", "v": 169}, {"n": "Óculos de sol", "i": "oculos", "v": 149}, {"n": "Câmera instantânea", "i": "camera", "v": 499}, {"n": "Ring light com tripé", "i": "ringlight", "v": 129}, {"n": "Secador de cabelo", "i": "secador", "v": 249}, {"n": "Colar delicado", "i": "colar", "v": 199}, {"n": "Copo térmico", "i": "copo", "v": 89}, {"n": "Abajur coração LED", "i": "abajur", "v": 79}, {"n": "Teclado e mouse gamer", "i": "teclado", "v": 219}];
+  var emo={fone:"🎧",cadeira:"🪑",maquiagem:"💄",espelho:"🪞",tenis:"👟",academia:"🩱",mochila:"🎒",smartwatch:"⌚",caixa:"🔊",perfume:"🌸"};
+  var gifts=$("gifts"),grid=$("grid"),pay=$("pay"),curG=null;
+  function brl(v){return "R$ "+v.toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+  GIFTS.forEach(function(g,n){
+    var b=document.createElement("button");b.type="button";b.className="gi";b.setAttribute("aria-pressed","false");
+    var im=document.createElement("img");im.alt=g.n;im.loading="lazy";im.width=480;im.height=480;im.src="p_"+g.i+".webp";
+    im.onerror=function(){var d=document.createElement("div");d.className="ph";d.textContent=emo[g.i]||"🎁";im.replaceWith(d)};
+    var t=document.createElement("span");t.textContent=g.n;var p=document.createElement("b");p.textContent=brl(g.v);
+    b.appendChild(im);b.appendChild(t);b.appendChild(p);
+    b.addEventListener("click",function(){
+      grid.querySelectorAll(".gi").forEach(function(x){x.setAttribute("aria-pressed","false")});
+      b.setAttribute("aria-pressed","true");curG=g;
+      $("payNm").textContent=g.n;$("payVal").textContent=brl(g.v);$("payPix").textContent=CFG.pix;pay.classList.add("on");
+    });
+    grid.appendChild(b);
+  });
+  $("openGifts").addEventListener("click",function(){inv.hidden=true;gifts.hidden=false;window.scrollTo(0,0)});
+  $("backGifts").addEventListener("click",function(){gifts.hidden=true;pay.classList.remove("on");inv.hidden=false;window.scrollTo(0,0)});
+  $("payCopy").addEventListener("click",function(){
     var b=this,ok=function(){b.textContent="Chave copiada!";setTimeout(function(){b.textContent="Copiar chave Pix"},2200)},
-        no=function(){var r=document.createRange();r.selectNodeContents($("pix"));var se=getSelection();se.removeAllRanges();se.addRange(r);b.textContent="Selecionada: copie manualmente";setTimeout(function(){b.textContent="Copiar chave Pix"},3200)};
+        no=function(){var r=document.createRange();r.selectNodeContents($("payPix"));var se=getSelection();se.removeAllRanges();se.addRange(r);b.textContent="Selecione e copie";setTimeout(function(){b.textContent="Copiar chave Pix"},3200)};
     try{navigator.clipboard.writeText(CFG.pix).then(ok,no)}catch(x){no()}
   });
   /* ===== contagem regressiva ===== */
@@ -348,7 +402,7 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     setTimeout(function(){inv.hidden=false;inv.classList.remove("show");void inv.offsetWidth;inv.classList.add("show");stage.classList.add("gone");window.scrollTo(0,0)},2800);
   });
   $("replay").addEventListener("click",function(){
-    inv.hidden=true;inv.classList.remove("show");stage.classList.remove("striking","gone");$("flash").classList.remove("on");busy=false;window.scrollTo(0,0);
+    gifts.hidden=true;pay.classList.remove("on");inv.hidden=true;inv.classList.remove("show");stage.classList.remove("striking","gone");$("flash").classList.remove("on");busy=false;window.scrollTo(0,0);
   });
   var rv=document.querySelectorAll(".rv");rv.forEach(function(el,n){el.style.animationDelay=(n*.14)+"s"});
 })();
