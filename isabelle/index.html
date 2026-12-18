@@ -60,6 +60,11 @@ a{color:inherit}
 #pay .wa2{margin:10px auto 0;max-width:340px;min-height:44px;font-size:12px}
 #pay .wa2[hidden]{display:none}
 .gi .prg{display:block;padding:0 11px 10px;margin-top:-6px;font-family:var(--cap);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#snd{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(10,26,82,.72);backdrop-filter:blur(3px);cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+#snd[hidden]{display:none}
+#snd svg{width:22px;height:22px;fill:var(--gold2);stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round}
+#snd .sw{fill:none}#snd .x{fill:none;display:none}
+#snd.off .sw{display:none}#snd.off .x{display:block}
 </style>
 </head>
 <body>
@@ -152,6 +157,7 @@ a{color:inherit}
   <p class="hint">Toque no selo dourado</p>
 </section>
 <div id="flash" aria-hidden="true"></div>
+<button id="snd" type="button" hidden aria-label="Desligar música"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp1" d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="sw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 
 <!-- ===== CONVITE ===== -->
 <main id="invite" hidden>
@@ -442,10 +448,21 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     $("cd-m").textContent=pad(Math.floor(d%36e5/6e4));$("cd-s").textContent=pad(Math.floor(d%6e4/1e3));
   }
   tick();setInterval(tick,1000);
+  /* ===== música ===== */
+  var mus=new Audio("musica.mp3");mus.loop=true;mus.preload="auto";mus.volume=0;var musOn=true,snd=$("snd");
+  function fade(to,ms){var from=mus.volume,t0=Date.now();(function st(){var k=Math.min(1,(Date.now()-t0)/ms);mus.volume=from+(to-from)*k;if(k<1)requestAnimationFrame(st)})()}
+  function paint(){snd.classList.toggle("off",!musOn);snd.setAttribute("aria-label",musOn?"Desligar música":"Ligar música")}
+  function startMusic(){if(!musOn)return;try{var pr=mus.play();if(pr&&pr.then)pr.then(function(){fade(.55,2500)},function(){musOn=false;paint()});else fade(.55,2500)}catch(e){}snd.hidden=false;paint()}
+  snd.addEventListener("click",function(){
+    if(musOn){musOn=false;fade(0,300);setTimeout(function(){mus.pause()},320)}
+    else{musOn=true;try{mus.play()}catch(e){}fade(.55,800)}
+    paint();
+  });
+  document.addEventListener("visibilitychange",function(){if(document.hidden)mus.pause();else if(musOn&&!snd.hidden)try{mus.play()}catch(e){}});
   /* ===== abrir / rever ===== */
   var stage=$("stage"),inv=$("invite"),busy=false;
   $("open").addEventListener("click",function(){
-    if(busy)return;busy=true;stage.classList.add("striking");
+    if(busy)return;busy=true;stage.classList.add("striking");startMusic();
     setTimeout(function(){$("flash").classList.add("on");finale()},2500);
     setTimeout(function(){inv.hidden=false;inv.classList.remove("show");void inv.offsetWidth;inv.classList.add("show");stage.classList.add("gone");window.scrollTo(0,0)},2800);
   });
