@@ -455,7 +455,7 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
   }
   tick();setInterval(tick,1000);
   /* ===== música ===== */
-  var mus=new Audio("musica.mp3");mus.loop=true;mus.preload="auto";mus.volume=0;var musOn=true,snd=$("snd");
+  var faixas=["musica.mp3","musica2.mp3"],fi=0,mus=new Audio(faixas[0]);mus.preload="auto";mus.addEventListener("ended",function(){fi=(fi+1)%faixas.length;mus.src=faixas[fi];mus.volume=.55;mus.play().catch(function(){})});mus.volume=0;var musOn=true,snd=$("snd");
   function fade(to,ms){var from=mus.volume,t0=Date.now();(function st(){var k=Math.min(1,(Date.now()-t0)/ms);mus.volume=from+(to-from)*k;if(k<1)requestAnimationFrame(st)})()}
   function paint(){snd.classList.toggle("off",!musOn);snd.setAttribute("aria-label",musOn?"Desligar música":"Ligar música")}
   function startMusic(){if(!musOn)return;try{var pr=mus.play();if(pr&&pr.then)pr.then(function(){fade(.55,2500)},function(){musOn=false;paint()});else fade(.55,2500)}catch(e){}snd.hidden=false;paint()}
