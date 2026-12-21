@@ -56,6 +56,7 @@ a{color:inherit}
 .chips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .chip{min-height:34px;padding:0;border-radius:9px;border:1.2px solid var(--gold);background:rgba(10,26,82,.6);color:var(--gold2);font:600 12px/1 var(--cap);cursor:pointer}
 .chip.on{background:linear-gradient(180deg,#f8e8c0,#c9a35e);color:#1a2760}
+.chip.resv{background:rgba(230,199,138,.10);border-style:dashed;color:#b9c2ee;cursor:default;opacity:.8}
 .chip.paid{background:rgba(230,199,138,.18);border-color:transparent;color:#8d97c9;text-decoration:line-through;cursor:default}
 #pay .wa2{margin:10px auto 0;max-width:340px;min-height:44px;font-size:12px}
 #pay .wa2[hidden]{display:none}
@@ -339,7 +340,8 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     local:"Buffet Sarah Soleil, Av. General Ataliba Leonel, 1772, Vila Guilherme, São Paulo",
     whatsapp:"5511953539785",
     pix:"49509119881",
-    pagas:[] /* cotas do iPhone já pagas, ex.: [1,2,5] — atualize conforme os Pix chegarem */
+    supa:"https://vjspuawaopucfyxtfcaf.supabase.co",
+    chave:"sb_publishable_HPz5xeU0Q9ZHCdOK1fLztw_p1AGMZcr"
   };
   var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
   /* ===== estrelas de fundo ===== */
@@ -376,6 +378,18 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
   var GIFTS=[{"n": "Fone de ouvido", "i": "fone", "v": 279}, {"n": "Cadeira gamer", "i": "cadeira", "v": 890}, {"n": "Kit de maquiagem", "i": "maquiagem", "v": 239}, {"n": "Espelho com LED", "i": "espelho", "v": 159}, {"n": "Tênis branco", "i": "tenis", "v": 349}, {"n": "Conjunto de academia", "i": "academia", "v": 199}, {"n": "Mochila", "i": "mochila", "v": 189}, {"n": "Smartwatch", "i": "smartwatch", "v": 329}, {"n": "Caixa de som Bluetooth", "i": "caixa", "v": 179}, {"n": "Perfume", "i": "perfume", "v": 229}, {"n": "Kit skincare", "i": "skincare", "v": 189}, {"n": "Bolsa tiracolo", "i": "bolsa", "v": 169}, {"n": "Óculos de sol", "i": "oculos", "v": 149}, {"n": "Câmera instantânea", "i": "camera", "v": 499}, {"n": "Ring light com tripé", "i": "ringlight", "v": 129}, {"n": "Secador de cabelo", "i": "secador", "v": 249}, {"n": "Colar delicado", "i": "colar", "v": 199}, {"n": "Copo térmico", "i": "copo", "v": 89}, {"n": "Abajur coração LED", "i": "abajur", "v": 79}, {"n": "Teclado e mouse gamer", "i": "teclado", "v": 219},{"n": "iPhone", "i": "iphone", "v": 5000, "c": 20},{"n": "Carregador e cabo", "i": "carregador", "v": 249},{"n": "Perfume Bellavita Date Woman", "i": "bellavita", "v": 199},{"n": "Perfume 212 VIP Rosé", "i": "vip212", "v": 549},{"n": "Kit Lily L'Or Elixir", "i": "lily", "v": 329},{"n": "Colônia Celina Domma", "i": "celina", "v": 119}];
   var emo={fone:"🎧",cadeira:"🪑",maquiagem:"💄",espelho:"🪞",tenis:"👟",academia:"🩱",mochila:"🎒",smartwatch:"⌚",caixa:"🔊",perfume:"🌸"};
   var gifts=$("gifts"),grid=$("grid"),pay=$("pay"),curG=null,sel=[];
+  var st={};/* número da cota -> "livre" | "reservada" | "paga" */
+  function rpc(fn,body,keep){
+    return fetch(CFG.supa+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:!!keep,headers:{"Content-Type":"application/json",apikey:CFG.chave,Authorization:"Bearer "+CFG.chave},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+  }
+  function carregar(){
+    return rpc("listar_cotas",{p_presente:"iphone"}).then(function(rows){
+      st={};rows.forEach(function(r){st[r.numero]=r.status});
+      var np=rows.filter(function(r){return r.status==="paga"}).length;
+      var el=document.querySelector(".prg");if(el)el.textContent=np+" de 20 cotas pagas";
+      return true}).catch(function(){return false});
+  }
   function drawCotas(){
     var box=$("cotas"),g=curG;box.innerHTML="";
     if(!g.c){box.hidden=true;$("payVal").textContent=brl(g.v);$("payHint").textContent="";setWa();return}
@@ -383,9 +397,9 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     var h=document.createElement("p");h.className="ct";h.textContent="Divida em "+g.c+" cotas de "+brl(each)+" — escolha uma ou mais";box.appendChild(h);
     var row=document.createElement("div");row.className="chips";
     for(var n=1;n<=g.c;n++)(function(n){
-      var c=document.createElement("button");c.type="button";c.className="chip";var paga=CFG.pagas.indexOf(n)>-1;
-      c.textContent=paga?"✓ "+n:String(n);c.setAttribute("aria-label","Cota "+n+(paga?" paga":""));
-      if(paga){c.disabled=true;c.classList.add("paid")}
+      var c=document.createElement("button");c.type="button";c.className="chip";var stt=st[n]||"livre",paga=stt==="paga",res=stt==="reservada";
+      c.textContent=paga?"✓ "+n:String(n);c.setAttribute("aria-label","Cota "+n+(paga?" paga":res?" reservada":""));
+      if(paga||res){c.disabled=true;c.classList.add(paga?"paid":"resv")}
       c.addEventListener("click",function(){
         var i=sel.indexOf(n);if(i>-1){sel.splice(i,1);c.classList.remove("on")}else{sel.push(n);c.classList.add("on")}
         sel.sort(function(a,b){return a-b});upd();
@@ -398,6 +412,9 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     $("payHint").textContent=sel.length?(sel.length+(sel.length>1?" cotas":" cota")+" de "+brl(each)):"";
     setWa();
   }
+  $("payWa").addEventListener("click",function(){
+    if(curG&&curG.c&&sel.length){var n=sel.slice();try{rpc("reservar_cotas",{p_presente:"iphone",p_numeros:n},true).then(function(){carregar().then(function(){drawCotas()})},function(){})}catch(e){}}
+  });
   function setWa(){
     var g=curG,v=g.c?(sel.length?brl(g.v/g.c*sel.length):""):brl(g.v);
     var t="Olá! Acabei de fazer o Pix"+(v?" de "+v:"")+" para o presente da Isabelle: "+g.n+(g.c&&sel.length?" (cota"+(sel.length>1?"s ":" ")+sel.join(", ")+")":"")+".";
@@ -411,16 +428,16 @@ footer b{font-style:normal;font-family:var(--cap);font-weight:600;color:var(--go
     im.onerror=function(){var d=document.createElement("div");d.className="ph";d.textContent=emo[g.i]||"🎁";im.replaceWith(d)};
     var t=document.createElement("span");t.textContent=g.n;var p=document.createElement("b");p.textContent=brl(g.v);
     b.appendChild(im);b.appendChild(t);b.appendChild(p);
-    if(g.c){var pr=document.createElement("small");pr.className="prg";pr.textContent=CFG.pagas.length+" de "+g.c+" cotas pagas";b.appendChild(pr)}
+    if(g.c){var pr=document.createElement("small");pr.className="prg";pr.textContent="0 de "+g.c+" cotas pagas";b.appendChild(pr)}
     b.addEventListener("click",function(){
       grid.querySelectorAll(".gi").forEach(function(x){x.setAttribute("aria-pressed","false")});
       b.setAttribute("aria-pressed","true");curG=g;sel=[];
       $("payNm").textContent=g.n;$("payPix").textContent=CFG.pix;pay.classList.add("on");
-      drawCotas();
+      drawCotas();if(g.c)carregar().then(function(){if(curG===g)drawCotas()});
     });
     grid.appendChild(b);
   });
-  $("openGifts").addEventListener("click",function(){inv.hidden=true;gifts.hidden=false;window.scrollTo(0,0)});
+  $("openGifts").addEventListener("click",function(){inv.hidden=true;gifts.hidden=false;window.scrollTo(0,0);carregar()});
   $("backGifts").addEventListener("click",function(){gifts.hidden=true;pay.classList.remove("on");inv.hidden=false;window.scrollTo(0,0)});
   $("payCopy").addEventListener("click",function(){
     var b=this,ok=function(){b.textContent="Chave copiada!";setTimeout(function(){b.textContent="Copiar chave Pix"},2200)},
